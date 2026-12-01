@@ -4,9 +4,13 @@ import com.bryan.petrock.entity.PetRockEntity;
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 public class PetRockEntityModel extends SinglePartEntityModel<PetRockEntity> {
+    public static final EntityModelLayer LAYER = new EntityModelLayer(Identifier.of("petrock", "pet_rock"), "main");
+
     private final ModelPart root;
     private final ModelPart body;
     private final ModelPart head;
@@ -34,7 +38,6 @@ public class PetRockEntityModel extends SinglePartEntityModel<PetRockEntity> {
 
         body.addChild("head", ModelPartBuilder.create().uv(32, 0).cuboid(-3.0F, -5.0F, -3.0F, 6.0F, 5.0F, 6.0F), ModelTransform.pivot(0.0F, -8.0F, 0.0F));
 
-        // Legs - small nubs
         body.addChild("front_left_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F), ModelTransform.pivot(3.0F, 0.0F, -3.0F));
         body.addChild("front_right_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F), ModelTransform.pivot(-3.0F, 0.0F, -3.0F));
         body.addChild("back_left_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F), ModelTransform.pivot(3.0F, 0.0F, 3.0F));
@@ -53,16 +56,13 @@ public class PetRockEntityModel extends SinglePartEntityModel<PetRockEntity> {
         this.head.yaw = headYaw * 0.5f * (float) Math.PI / 180.0f;
         this.head.pitch = headPitch * 0.5f * (float) Math.PI / 180.0f;
 
-        // Walking animation
         if (entity.isSitting()) {
-            // Sitting pose
             this.body.pitch = 0.3f;
             this.frontLeftLeg.pitch = 0.8f;
             this.frontRightLeg.pitch = 0.8f;
             this.backLeftLeg.pitch = -0.5f;
             this.backRightLeg.pitch = -0.5f;
         } else {
-            // Standing/walking
             this.body.pitch = 0;
             float speed = 0.8f;
             this.frontLeftLeg.pitch = MathHelper.cos(limbAngle * speed) * 0.5f * limbDistance;
@@ -70,21 +70,17 @@ public class PetRockEntityModel extends SinglePartEntityModel<PetRockEntity> {
             this.backLeftLeg.pitch = MathHelper.cos(limbAngle * speed + (float) Math.PI) * 0.5f * limbDistance;
             this.backRightLeg.pitch = MathHelper.cos(limbAngle * speed) * 0.5f * limbDistance;
 
-            // Head bob while walking
             this.head.pitch += MathHelper.cos(limbAngle * speed * 0.5f) * 0.1f * limbDistance;
         }
 
-        // Mood-based animations
         int mood = entity.getMood();
         switch (mood) {
-            case 1 -> { // Happy - wiggle
-                this.body.yaw = MathHelper.sin(animationProgress * 10) * 0.1f;
-            }
-            case 2 -> { // Sad - droop
+            case 1 -> this.body.yaw = MathHelper.sin(animationProgress * 10) * 0.1f;
+            case 2 -> {
                 this.head.pitch += 0.3f;
                 this.body.pitch += 0.1f;
             }
-            case 3 -> { // Hungry - look around eagerly
+            case 3 -> {
                 this.head.yaw = MathHelper.sin(animationProgress * 5) * 0.3f;
                 this.head.pitch = MathHelper.cos(animationProgress * 5) * 0.2f - 0.2f;
             }

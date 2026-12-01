@@ -23,7 +23,7 @@ public class PetRockMod implements ModInitializer {
     public static final EntityType<PetRockEntity> PET_ROCK_ENTITY = Registry.register(
         Registries.ENTITY_TYPE,
         Identifier.of(MOD_ID, "pet_rock"),
-        FabricEntityTypeBuilder<PetRockEntity>.create(SpawnGroup.MISC, PetRockEntity::new)
+        FabricEntityTypeBuilder.create(SpawnGroup.MISC, PetRockEntity::new)
             .dimensions(EntityDimensions.fixed(0.6f, 0.6f))
             .trackRangeBlocks(10)
             .trackedUpdateRate(20)

@@ -13,7 +13,7 @@ public class PetRockEntityRenderer extends MobEntityRenderer<PetRockEntity, PetR
     private static final Identifier TEXTURE = Identifier.of(PetRockMod.MOD_ID, "textures/entity/pet_rock.png");
 
     public PetRockEntityRenderer(EntityRendererFactory.Context context) {
-        super(context, new PetRockEntityModel(context.getPart(PetRockClientMod.PET_ROCK_LAYER)), 0.4f);
+        super(context, new PetRockEntityModel(context.getPart(PetRockEntityModel.LAYER)), 0.4f);
     }
 
     @Override
@@ -23,12 +23,10 @@ public class PetRockEntityRenderer extends MobEntityRenderer<PetRockEntity, PetR
 
     @Override
     public void render(PetRockEntity entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
-        // Scale based on mood
         int mood = entity.getMood();
         float scale = 1.0f;
-        if (mood == 1) scale = 1.05f; // Happy - slightly bigger
-        else if (mood == 2) scale = 0.95f; // Sad - slightly smaller
-        else if (mood == 3) scale = 1.0f; // Hungry - normal
+        if (mood == 1) scale = 1.05f;
+        else if (mood == 2) scale = 0.95f;
 
         matrices.push();
         matrices.scale(scale, scale, scale);
