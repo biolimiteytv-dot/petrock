@@ -4,6 +4,7 @@ import com.bryan.petrock.item.PetRockItem;
 import com.bryan.petrock.entity.PetRockEntity;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityType;
@@ -41,6 +42,9 @@ public class PetRockMod implements ModInitializer {
     @Override
     public void onInitialize() {
         LOGGER.info("Initializing Pet Rock Mod!");
+
+        // Register entity attributes (required for Fabric 1.21)
+        FabricDefaultAttributeRegistry.register(PET_ROCK_ENTITY, PetRockEntity.createPetRockAttributes());
 
         // Add to creative tab (Fabric 1.21 API)
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> {
