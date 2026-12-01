@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "petrock",
-  "version": "${mod_version}",
-  "name": "${mod_name}",
-  "description": "${mod_description}",
-  "authors": ["${mod_author}"],
+  "version": "1.0.0-SNAPSHOT",
+  "name": "Pet Rock",
+  "description": "A cute pet rock that follows you, makes sounds, and eats gravel!",
+  "authors": ["Bryan"],
   "contact": {
     "homepage": "https://github.com/Bryan/petrock",
     "sources": "https://github.com/Bryan/petrock"

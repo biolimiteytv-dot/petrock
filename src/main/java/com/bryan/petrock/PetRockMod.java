@@ -3,6 +3,7 @@ package com.bryan.petrock;
 import com.bryan.petrock.item.PetRockItem;
 import com.bryan.petrock.entity.PetRockEntity;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityType;
@@ -41,11 +42,10 @@ public class PetRockMod implements ModInitializer {
     public void onInitialize() {
         LOGGER.info("Initializing Pet Rock Mod!");
 
-        // Add to creative tab
-        Registry.register(Registries.ITEM, Identifier.of(MOD_ID, "pet_rock"), PET_ROCK_ITEM);
-
-        // Register entity type
-        Registry.register(Registries.ENTITY_TYPE, Identifier.of(MOD_ID, "pet_rock"), PET_ROCK_ENTITY);
+        // Add to creative tab (Fabric 1.21 API)
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> {
+            entries.add(PET_ROCK_ITEM);
+        });
 
         LOGGER.info("Pet Rock Mod initialized successfully!");
     }
