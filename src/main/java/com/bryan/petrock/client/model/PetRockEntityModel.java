@@ -14,19 +14,11 @@ public class PetRockEntityModel extends SinglePartEntityModel<PetRockEntity> {
     private final ModelPart root;
     private final ModelPart body;
     private final ModelPart head;
-    private final ModelPart frontLeftLeg;
-    private final ModelPart frontRightLeg;
-    private final ModelPart backLeftLeg;
-    private final ModelPart backRightLeg;
 
     public PetRockEntityModel(ModelPart root) {
         this.root = root.getChild("root");
         this.body = this.root.getChild("body");
         this.head = this.body.getChild("head");
-        this.frontLeftLeg = this.body.getChild("front_left_leg");
-        this.frontRightLeg = this.body.getChild("front_right_leg");
-        this.backLeftLeg = this.body.getChild("back_left_leg");
-        this.backRightLeg = this.body.getChild("back_right_leg");
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -34,14 +26,25 @@ public class PetRockEntityModel extends SinglePartEntityModel<PetRockEntity> {
         ModelPartData modelPartData = modelData.getRoot();
         ModelPartData root = modelPartData.addChild("root", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 24.0F, 0.0F));
 
-        ModelPartData body = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        // Cuerpo principal - cuboide 10x10x6 (más ancho que profundo para roca)
+        // UV layout simple: toda la textura 64x32 envuelta en el cubo
+        ModelPartData body = root.addChild("body", ModelPartBuilder.create()
+            .uv(0, 0).cuboid(-5.0F, -10.0F, -3.0F, 10.0F, 10.0F, 6.0F), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
 
-        body.addChild("head", ModelPartBuilder.create().uv(32, 0).cuboid(-3.0F, -5.0F, -3.0F, 6.0F, 5.0F, 6.0F), ModelTransform.pivot(0.0F, -8.0F, 0.0F));
+        // Cabeza = frente del cuerpo (donde está la cara kawaii)
+        // Un cubo ligeramente más grande en el frente para la "cara"
+        body.addChild("head", ModelPartBuilder.create()
+            .uv(0, 0).cuboid(-5.5F, -10.5F, -3.5F, 11.0F, 11.0F, 1.0F), ModelTransform.pivot(0.0F, 0.0F, -3.0F));
 
-        body.addChild("front_left_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F), ModelTransform.pivot(3.0F, 0.0F, -3.0F));
-        body.addChild("front_right_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F), ModelTransform.pivot(-3.0F, 0.0F, -3.0F));
-        body.addChild("back_left_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F), ModelTransform.pivot(3.0F, 0.0F, 3.0F));
-        body.addChild("back_right_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F), ModelTransform.pivot(-3.0F, 0.0F, 3.0F));
+        // Patas simples (opcional - 4 cubos pequeños abajo)
+        // Si la textura no tiene patas, mejor quitarlas y que flote/deslice
+        // Comentado por ahora - descomenta si tu textura tiene patas abajo
+        /*
+        body.addChild("front_left_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 3.0F, 3.0F), ModelTransform.pivot(3.5F, 0.0F, -2.0F));
+        body.addChild("front_right_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 3.0F, 3.0F), ModelTransform.pivot(-3.5F, 0.0F, -2.0F));
+        body.addChild("back_left_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 3.0F, 3.0F), ModelTransform.pivot(3.5F, 0.0F, 2.0F));
+        body.addChild("back_right_leg", ModelPartBuilder.create().uv(0, 16).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 3.0F, 3.0F), ModelTransform.pivot(-3.5F, 0.0F, 2.0F));
+        */
 
         return TexturedModelData.of(modelData, 64, 32);
     }
@@ -53,36 +56,51 @@ public class PetRockEntityModel extends SinglePartEntityModel<PetRockEntity> {
 
     @Override
     public void setAngles(PetRockEntity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
-        this.head.yaw = headYaw * 0.5f * (float) Math.PI / 180.0f;
-        this.head.pitch = headPitch * 0.5f * (float) Math.PI / 180.0f;
+        // Reset
+        this.head.yaw = 0;
+        this.head.pitch = 0;
+        this.body.pitch = 0;
+        this.body.yaw = 0;
+        this.body.roll = 0;
+
+        // Head follows look direction slightly
+        this.head.yaw = headYaw * 0.3f * (float) Math.PI / 180.0f;
+        this.head.pitch = headPitch * 0.2f * (float) Math.PI / 180.0f;
 
         if (entity.isSitting()) {
-            this.body.pitch = 0.3f;
-            this.frontLeftLeg.pitch = 0.8f;
-            this.frontRightLeg.pitch = 0.8f;
-            this.backLeftLeg.pitch = -0.5f;
-            this.backRightLeg.pitch = -0.5f;
+            // Sentado: cuerpo inclinado hacia atrás
+            this.body.pitch = 0.4f;
+            // Balanceo suave
+            this.body.roll = MathHelper.sin(animationProgress * 2) * 0.05f;
+        } else if (limbDistance > 0.1f) {
+            // Caminando: balanceo lateral suave (roca rodando)
+            float speed = 0.6f;
+            this.body.roll = MathHelper.sin(limbAngle * speed) * 0.15f * limbDistance;
+            this.body.pitch = MathHelper.cos(limbAngle * speed) * 0.08f * limbDistance;
+            // Cabeza contrarresta un poco
+            this.head.pitch = -this.body.pitch * 0.5f;
         } else {
-            this.body.pitch = 0;
-            float speed = 0.8f;
-            this.frontLeftLeg.pitch = MathHelper.cos(limbAngle * speed) * 0.5f * limbDistance;
-            this.frontRightLeg.pitch = MathHelper.cos(limbAngle * speed + (float) Math.PI) * 0.5f * limbDistance;
-            this.backLeftLeg.pitch = MathHelper.cos(limbAngle * speed + (float) Math.PI) * 0.5f * limbDistance;
-            this.backRightLeg.pitch = MathHelper.cos(limbAngle * speed) * 0.5f * limbDistance;
-
-            this.head.pitch += MathHelper.cos(limbAngle * speed * 0.5f) * 0.1f * limbDistance;
+            // Quieto: respiración suave
+            this.body.pitch = MathHelper.sin(animationProgress * 1.5f) * 0.03f;
+            this.body.roll = MathHelper.cos(animationProgress * 1.2f) * 0.02f;
         }
 
+        // Mood animations
         int mood = entity.getMood();
         switch (mood) {
-            case 1 -> this.body.yaw = MathHelper.sin(animationProgress * 10) * 0.1f;
-            case 2 -> {
-                this.head.pitch += 0.3f;
-                this.body.pitch += 0.1f;
+            case 1 -> { // Triste
+                this.body.pitch += 0.2f;
+                this.head.pitch += 0.15f;
             }
-            case 3 -> {
-                this.head.yaw = MathHelper.sin(animationProgress * 5) * 0.3f;
-                this.head.pitch = MathHelper.cos(animationProgress * 5) * 0.2f - 0.2f;
+            case 2 -> { // Neutral/Contento
+                // Salto pequeño ocasional
+                this.body.pitch += MathHelper.sin(animationProgress * 3) * 0.05f;
+            }
+            case 3 -> { // Emocionado
+                // Vibración rápida
+                this.body.yaw = MathHelper.sin(animationProgress * 20) * 0.1f;
+                this.body.pitch += MathHelper.cos(animationProgress * 15) * 0.08f;
+                this.head.yaw = MathHelper.sin(animationProgress * 18) * 0.15f;
             }
         }
     }
