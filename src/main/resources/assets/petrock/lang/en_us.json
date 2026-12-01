@@ -1,0 +1,8 @@
+{
+  "item.petrock.pet_rock": "Pet Rock",
+  "entity.petrock.pet_rock": "Pet Rock",
+  "petrock.tooltip.feed": "Feed with gravel to heal and make happy!",
+  "petrock.tooltip.sit": "Sneak + Right-click to toggle sit",
+  "petrock.tooltip.follow": "Follows you faithfully",
+  "petrock.tooltip.mood": "Mood affects behavior and appearance"
+}
