@@ -16,6 +16,7 @@ public class PetRockEntityRenderer extends MobEntityRenderer<PetRockEntity, PetR
 
     public PetRockEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new PetRockEntityModel(context.getPart(PetRockEntityModel.LAYER)), 0.5f);
+        this.shadowRadius = 0.4f;
     }
 
     @Override
@@ -34,15 +35,18 @@ public class PetRockEntityRenderer extends MobEntityRenderer<PetRockEntity, PetR
         matrices.push();
         matrices.scale(scale, scale, scale);
 
-        // BILLBOARD: Make sprite always face the camera
-        // Get camera rotation from MinecraftClient
+        // BILLBOARD: Rotate so sprite faces camera
+        // The model's root pivot is at entity feet (y=24 model space = ground)
+        // The sprite is centered at root (y=0 relative = ground level)
+        // We need to rotate around the sprite center, not the feet
         float cameraYaw = MinecraftClient.getInstance().gameRenderer.getCamera().getYaw();
         float cameraPitch = MinecraftClient.getInstance().gameRenderer.getCamera().getPitch();
 
-        // Rotate so sprite (-Z face) faces camera
+        // Translate up to sprite center (half height = 0.75), rotate, translate back
+        matrices.translate(0, 0.75, 0);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-cameraYaw + 180.0f));
-        // Slight pitch for 3D feel
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-cameraPitch * 0.3f));
+        matrices.translate(0, -0.75, 0);
 
         super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
 
